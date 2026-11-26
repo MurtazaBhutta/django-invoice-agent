@@ -1,0 +1,24 @@
+[project]
+name = "django-invoice-agent"
+version = "0.1.0"
+description = "Django service that turns supplier invoice emails into costed jobs, and escalates anything it cannot match safely."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["invoices/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+addopts = "-q"
+testpaths = ["tests"]
+# collectstatic only runs in the Docker image; the missing directory is expected in tests.
+filterwarnings = ["ignore:No directory at:UserWarning"]
+markers = [
+    "postgres: needs a real PostgreSQL (row locks and concurrent transactions); skipped elsewhere",
+]

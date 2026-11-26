@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+djangorestframework>=3.15
+drf-spectacular>=0.27
+celery[redis]>=5.4
+psycopg[binary]>=3.2
+anthropic>=2.14
+pydantic>=2.7
+gunicorn>=23
+whitenoise>=6.7
