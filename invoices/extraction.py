@@ -10,17 +10,24 @@ Two failure classes are kept apart on purpose:
   the Celery task retries with backoff.
 * ``ExtractionFailed``: the model refused, ran out of tokens or returned something that does not
   fit the schema. Retrying will not help, so the pipeline escalates to a human.
+
+Two providers implement the same ``Extractor`` interface: Claude (``ClaudeExtractor``) and Azure
+OpenAI (``AzureOpenAIExtractor``). They share the prompt, the schema and the two failure classes,
+so nothing downstream knows or cares which one read the email.
 """
 
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
 
 import anthropic
+import openai
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from pydantic import BaseModel, Field, ValidationError
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "extract_v1.md"
@@ -76,7 +83,7 @@ class ClaudeExtractor:
     def extract(self, *, message_id: str, subject: str, body: str) -> ExtractedInvoice:
         # The email is untrusted input. It goes in a delimited block in the user turn, never in
         # the system prompt, and nothing it says can change what the pipeline does afterwards.
-        user_content = f"<email>\n<subject>{subject}</subject>\n<body>\n{body}\n</body>\n</email>"
+        user_content = _user_turn(subject, body)
         try:
             response = self._client.beta.messages.parse(
                 model=self._model,
@@ -103,6 +110,75 @@ class ClaudeExtractor:
         if response.parsed_output is None:
             raise ExtractionFailed("no structured output returned")
         return response.parsed_output
+
+
+def azure_openai_client() -> openai.OpenAI:
+    """A client for the Azure OpenAI v1 API, configured from the environment.
+
+    The v1 API uses the standard OpenAI client pointed at ``<endpoint>/openai/v1/``, so there is
+    no ``api_version`` to pin.
+    """
+    endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "")
+    api_key = os.environ.get("AZURE_OPENAI_API_KEY", "")
+    missing = [
+        name
+        for name, value in (("AZURE_OPENAI_ENDPOINT", endpoint), ("AZURE_OPENAI_API_KEY", api_key))
+        if not value
+    ]
+    if missing:
+        raise ImproperlyConfigured(f"Azure OpenAI needs {', '.join(missing)} to be set")
+    return openai.OpenAI(base_url=f"{endpoint.rstrip('/')}/openai/v1/", api_key=api_key)
+
+
+class AzureOpenAIExtractor:
+    """Structured extraction with an Azure OpenAI deployment, validated against
+    ``ExtractedInvoice``.
+
+    The deployment must support structured outputs, for example gpt-4o (2024-08-06 or later),
+    gpt-4.1 or the gpt-5 family.
+    """
+
+    def __init__(self, client: openai.OpenAI | None = None, deployment: str | None = None):
+        self._deployment = deployment or settings.AZURE_OPENAI_DEPLOYMENT
+        if not self._deployment:
+            raise ImproperlyConfigured("Azure OpenAI needs AZURE_OPENAI_DEPLOYMENT to be set")
+        self._client = client or azure_openai_client()
+        self._system = PROMPT_PATH.read_text(encoding="utf-8")
+
+    def extract(self, *, message_id: str, subject: str, body: str) -> ExtractedInvoice:
+        # Same rule as the Claude path: the untrusted email only ever goes in the user turn.
+        try:
+            completion = self._client.chat.completions.parse(
+                model=self._deployment,
+                messages=[
+                    {"role": "system", "content": self._system},
+                    {"role": "user", "content": _user_turn(subject, body)},
+                ],
+                response_format=ExtractedInvoice,
+                max_completion_tokens=16000,
+            )
+        except (openai.RateLimitError, openai.InternalServerError) as exc:
+            raise TransientExtractionError(str(exc)) from exc
+        except openai.APIConnectionError as exc:  # includes timeouts
+            raise TransientExtractionError(str(exc)) from exc
+        except openai.LengthFinishReasonError as exc:
+            raise ExtractionFailed("output was truncated") from exc
+        except openai.ContentFilterFinishReasonError as exc:
+            raise ExtractionFailed("the content filter blocked this email") from exc
+        except ValidationError as exc:
+            raise ExtractionFailed(f"output did not match the schema: {exc}") from exc
+
+        # A refusal comes back as a normal completion, so check it before trusting the content.
+        message = completion.choices[0].message
+        if message.refusal:
+            raise ExtractionFailed("model declined to process this email")
+        if message.parsed is None:
+            raise ExtractionFailed("no structured output returned")
+        return message.parsed
+
+
+def _user_turn(subject: str, body: str) -> str:
+    return f"<email>\n<subject>{subject}</subject>\n<body>\n{body}\n</body>\n</email>"
 
 
 class FixtureExtractor:
@@ -137,6 +213,8 @@ def _load_fixtures(cases_dir: str) -> dict[str, dict | None]:
 def get_extractor() -> Extractor:
     if settings.INVOICE_EXTRACTOR == "claude":
         return ClaudeExtractor()
+    if settings.INVOICE_EXTRACTOR == "azure_openai":
+        return AzureOpenAIExtractor()
     if settings.INVOICE_EXTRACTOR == "fixture":
         return FixtureExtractor()
     raise ValueError(f"unknown INVOICE_EXTRACTOR {settings.INVOICE_EXTRACTOR!r}")

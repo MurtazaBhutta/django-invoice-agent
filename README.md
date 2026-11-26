@@ -8,8 +8,8 @@
 **A Django service that reads supplier invoices from email, costs them against the right job,
 and escalates anything it cannot match safely, with a reason a person can act on.**
 
-Django · Django REST Framework · PostgreSQL · Celery + Redis · Claude (structured outputs) ·
-Docker Compose · pytest · GitHub Actions
+Django · Django REST Framework · PostgreSQL · Celery + Redis · Claude or Azure OpenAI
+(structured outputs) · Docker Compose · pytest · GitHub Actions
 
 ---
 
@@ -36,7 +36,7 @@ flowchart LR
     A[Mail provider webhook] -->|POST /inbound-emails| B[(InboundEmail<br/>unique per tenant)]
     B -->|on commit| C[Celery task]
     C --> D[Claim<br/>row lock + lease]
-    D --> E[Extract<br/>Claude, structured output]
+    D --> E[Extract<br/>Claude or Azure OpenAI,<br/>structured output]
     E -->|refusal / bad schema| X[Escalate:<br/>extraction_failed]
     E -->|429 / 5xx / timeout| R[Retry with backoff]
     E --> F{Decide<br/>deterministic rules}
@@ -90,7 +90,8 @@ one safety check and asserts the gate goes red, so the gate is known to be able 
 
 What this does and does not show: CI replays the hand-labelled extractions, so 22/22 means the
 *decision rules* behave as labelled and stay that way. It is not a model-accuracy figure. Running
-`make eval-live` sends the same cases through Claude to measure reading accuracy; see
+`make eval-live` (Claude) or `make eval-live-azure` (Azure OpenAI) sends the same cases through
+a live model to measure reading accuracy; see
 [ADR 0004](docs/adr/0004-ci-replays-labelled-extractions.md). The 27% automation rate reflects
 the trap-heavy suite, not a production inflow.
 
@@ -151,13 +152,21 @@ make smoke         # webhook → worker → database → API, end to end
 
 ```bash
 pip install -r requirements-dev.txt
-make test          # 75 tests (4 PostgreSQL-only tests skip without DATABASE_URL)
+make test          # 92 tests (4 PostgreSQL-only tests skip without DATABASE_URL)
 make eval          # the labelled suite and gate
 make run           # seeds a demo tenant, prints its API key, starts the dev server
 ```
 
-**With the live model:** set `ANTHROPIC_API_KEY`, then `INVOICE_EXTRACTOR=claude make run`, or
-`make eval-live` to score Claude on the labelled cases.
+**With a live model:** the extractor is chosen by `INVOICE_EXTRACTOR`. Both providers use the
+same prompt, schema and failure handling, so the rest of the pipeline is identical.
+
+| Provider | Settings | Score it on the labelled cases |
+|---|---|---|
+| Claude | `INVOICE_EXTRACTOR=claude`, `ANTHROPIC_API_KEY` | `make eval-live` |
+| Azure OpenAI | `INVOICE_EXTRACTOR=azure_openai`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT` | `make eval-live-azure` |
+
+Then `make run`. Azure OpenAI is called through its v1 API, and the deployment must support
+structured outputs (for example gpt-4o 2024-08-06 or later, gpt-4.1 or the gpt-5 family).
 
 ### API tour
 
@@ -186,7 +195,7 @@ curl -X POST localhost:8000/api/v1/escalations/1/resolve/ -H "Authorization: Api
 | `test_pipeline.py` | posting, idempotent re-processing, claim leases, retry releases the claim, audit order |
 | `test_resolution.py` | what a reviewer can and cannot override, including duplicates at approval time |
 | `test_api.py` | auth, webhook idempotency, tenant isolation (404 not 403), 409s with reasons, OpenAPI |
-| `test_claude_extractor.py` | request shape, email kept out of the system prompt, stop reasons, retryable vs not |
+| `test_claude_extractor.py`, `test_azure_openai_extractor.py` | for each provider: request shape, email kept out of the system prompt, refusal and truncation, retryable vs not |
 | `test_concurrency.py` | real-thread races on PostgreSQL: double delivery, racing duplicates, lost updates |
 | `test_eval_gate.py` | all 22 cases pass, every reason is covered, and the gate fails when a check is removed |
 
@@ -198,7 +207,8 @@ Redis and a real Celery worker.
 
 ```
 invoices/
-  extraction.py   the only LLM code: schema, Claude adapter, fixture replay, error classes
+  extraction.py   the only LLM code: schema, Claude and Azure OpenAI adapters, fixture replay,
+                  error classes
   decisions.py    the rules: pure, no writes
   pipeline.py     claim → extract → decide → post/escalate, locks, audit, reviewer actions
   models.py       tenants, suppliers, jobs, invoices, escalations; constraints that back the rules
@@ -210,7 +220,7 @@ docs/adr/         the four decisions above, with their trade-offs
 
 ## Limits
 
-- Text emails only. PDF attachments would go to Claude as `document` blocks; this repo does not
+- Text emails only. PDF attachments would go to the model as document input; this repo does not
   include attachment handling.
 - One cost line per invoice, at the invoice's net total. Line-level costing and VAT handling
   beyond the arithmetic check are out of scope.

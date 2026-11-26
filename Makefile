@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: install lint test test-postgres eval eval-live run demo smoke down
+.PHONY: install lint test test-postgres eval eval-live eval-live-azure run demo smoke down
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -23,6 +23,10 @@ eval:
 # Calls the real model for every case. Costs money; needs ANTHROPIC_API_KEY.
 eval-live:
 	$(PY) manage.py evaluate --extractor claude
+
+# The same cases through an Azure OpenAI deployment; needs the AZURE_OPENAI_* variables.
+eval-live-azure:
+	$(PY) manage.py evaluate --extractor azure_openai
 
 run:
 	$(PY) manage.py migrate

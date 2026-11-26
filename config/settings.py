@@ -108,6 +108,9 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 # --- Invoice agent ----------------------------------------------------------------------------
 INVOICE_EXTRACTOR = os.environ.get("INVOICE_EXTRACTOR", "fixture")
 INVOICE_AGENT_MODEL = os.environ.get("INVOICE_AGENT_MODEL", "claude-opus-5-5")
+# For INVOICE_EXTRACTOR=azure_openai: the deployment name. The client reads AZURE_OPENAI_ENDPOINT
+# and AZURE_OPENAI_API_KEY itself; see invoices/extraction.py.
+AZURE_OPENAI_DEPLOYMENT = os.environ.get("AZURE_OPENAI_DEPLOYMENT", "")
 INVOICE_FIXTURE_DIR = BASE_DIR / "evals" / "cases"
 
 LOGGING = {

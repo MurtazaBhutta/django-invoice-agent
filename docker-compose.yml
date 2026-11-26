@@ -1,6 +1,7 @@
 # The whole stack in one command: `docker compose up --build`.
-# Uses the fixture extractor, so it runs without an API key. Set INVOICE_EXTRACTOR=claude and
-# ANTHROPIC_API_KEY in your shell to use the live model instead.
+# Uses the fixture extractor, so it runs without an API key. To use a live model, set
+# INVOICE_EXTRACTOR=claude and ANTHROPIC_API_KEY, or INVOICE_EXTRACTOR=azure_openai and the
+# AZURE_OPENAI_* variables, in your shell.
 
 x-app: &app
   build: .
@@ -9,6 +10,9 @@ x-app: &app
     CELERY_BROKER_URL: redis://redis:6379/0
     INVOICE_EXTRACTOR: ${INVOICE_EXTRACTOR:-fixture}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+    AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+    AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-demo-only}
     DJANGO_DEBUG: "0"
 

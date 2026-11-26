@@ -15,13 +15,14 @@ the expected outcome. `FixtureExtractor` replays the labelled extraction, so CI 
 pipeline (claim, decide, post or escalate, audit) deterministically and for free. The same
 fixtures drive the test suite and the Docker demo.
 
-`ClaudeExtractor` is tested separately against a fake client for what can be tested without the
-network: the request shape (email in the user turn, never the system prompt; the schema passed as
-`output_format`), `stop_reason` handling (refusal and truncation escalate) and error
-classification (429, 5xx and connection errors are transient; 400 is not).
+`ClaudeExtractor` and `AzureOpenAIExtractor` are each tested separately against a fake client for
+what can be tested without the network: the request shape (email in the user turn, never the
+system prompt; the schema passed as the structured-output format), refusal and truncation handling
+(both escalate) and error classification (429, 5xx and connection errors are transient; 400 is
+not).
 
-`manage.py evaluate --extractor claude` runs the same cases through the live model. That run
-measures *reading* accuracy, the part the fixtures assume.
+`manage.py evaluate --extractor claude` (or `azure_openai`) runs the same cases through the live
+model. That run measures *reading* accuracy, the part the fixtures assume.
 
 ## Consequences
 

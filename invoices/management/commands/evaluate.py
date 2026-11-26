@@ -6,7 +6,13 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from invoices.evaluation import format_report, load_cases, load_world, run_eval
-from invoices.extraction import ClaudeExtractor, FixtureExtractor
+from invoices.extraction import AzureOpenAIExtractor, ClaudeExtractor, FixtureExtractor
+
+EXTRACTORS = {
+    "fixture": FixtureExtractor,
+    "claude": ClaudeExtractor,
+    "azure_openai": AzureOpenAIExtractor,
+}
 
 
 class _Rollback(Exception):
@@ -19,9 +25,12 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument(
             "--extractor",
-            choices=["fixture", "claude"],
+            choices=list(EXTRACTORS),
             default="fixture",
-            help="fixture: replay labelled extractions (CI). claude: call the live model.",
+            help=(
+                "fixture: replay labelled extractions (CI). claude, azure_openai: call that "
+                "provider's live model."
+            ),
         )
         parser.add_argument(
             "--json", dest="as_json", action="store_true", help="print a machine-readable summary"
@@ -29,7 +38,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, extractor, as_json: bool, **options):
         logging.getLogger("invoices").setLevel(logging.WARNING)  # the table is the output
-        chosen = ClaudeExtractor() if extractor == "claude" else FixtureExtractor()
+        chosen = EXTRACTORS[extractor]()
         report = None
         try:
             # Everything runs in one transaction that is rolled back, so the eval never leaves
