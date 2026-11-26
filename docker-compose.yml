@@ -1,0 +1,57 @@
+# The whole stack in one command: `docker compose up --build`.
+# Uses the fixture extractor, so it runs without an API key. Set INVOICE_EXTRACTOR=claude and
+# ANTHROPIC_API_KEY in your shell to use the live model instead.
+
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://invoice:invoice@db:5432/invoice_agent
+    CELERY_BROKER_URL: redis://redis:6379/0
+    INVOICE_EXTRACTOR: ${INVOICE_EXTRACTOR:-fixture}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-demo-only}
+    DJANGO_DEBUG: "0"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: invoice
+      POSTGRES_PASSWORD: invoice
+      POSTGRES_DB: invoice_agent
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoice -d invoice_agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  web:
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py seed_demo --key-file /tmp/demo-api-key
+      && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    <<: *app
+    command: celery -A config worker --loglevel INFO --concurrency 2
+    depends_on:
+      web: { condition: service_healthy }  # migrations have run

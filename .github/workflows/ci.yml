@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: lint, tests and eval gate (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: Migrations match the models
+        run: python manage.py makemigrations --check --dry-run
+      - run: pytest -rs
+      # Zero unsafe postings across the labelled cases, or the build fails.
+      - name: Eval gate
+        run: python manage.py migrate --noinput && python manage.py evaluate
+
+  postgres:
+    name: full suite incl. concurrency races (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: invoice
+          POSTGRES_PASSWORD: invoice
+          POSTGRES_DB: invoice_agent
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U invoice -d invoice_agent"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://invoice:invoice@localhost:5432/invoice_agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -rs --junitxml=results.xml
+      # The race tests are why this job exists. A missing database would turn them into skips
+      # and a green tick, so a single skip fails the job.
+      - name: Fail if anything was skipped
+        run: |
+          python - <<'EOF'
+          import xml.etree.ElementTree as ET
+          suite = ET.parse("results.xml").getroot().find("testsuite")
+          tests, skipped = int(suite.get("tests")), int(suite.get("skipped"))
+          print(f"{tests} tests, {skipped} skipped")
+          assert skipped == 0, "PostgreSQL tests were skipped"
+          assert tests >= 75, f"expected at least 75 tests, collected {tests}"
+          EOF
+      - name: Eval gate on PostgreSQL
+        run: python manage.py migrate --noinput && python manage.py evaluate
+
+  docker:
+    name: docker compose end-to-end smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - run: bash scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
