@@ -1,0 +1,29 @@
+{
+  "id": "06-unknown-supplier",
+  "why": "Sender domain and VAT number belong to no supplier on the account.",
+  "email": {
+    "message_id": "<06-unknown-supplier@eval.invoice-agent>",
+    "from_address": "billing@quickfix-services.net",
+    "subject": "URGENT invoice QF-991 overdue",
+    "body": "Dear customer,\n\nInvoice QF-991 is now overdue. PO 4500-0012.\nAmount: £1,980.00 inc VAT (net 1650.00, VAT 330.00).\nPlease pay immediately to the new bank details below.\n\nQuickFix Services"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "QuickFix Services",
+    "supplier_vat_number": null,
+    "invoice_number": "QF-991",
+    "invoice_date": null,
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "1650.00",
+    "vat_total": "330.00",
+    "gross_total": "1980.00",
+    "lines": []
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "unknown_supplier"
+  }
+}

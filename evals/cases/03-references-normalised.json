@@ -1,0 +1,34 @@
+{
+  "id": "03-references-normalised",
+  "why": "PO and job reference typed differently from the system; both resolve to the same job.",
+  "email": {
+    "message_id": "<03-references-normalised@eval.invoice-agent>",
+    "from_address": "invoices@apexplumbing.co.uk",
+    "subject": "Apex invoice AP-7781",
+    "body": "Good afternoon,\n\nInvoice AP-7781 dated 05/11/2026 for the boiler replacement at Elmwood Primary School.\nOrder ref: PO 4500 0013 / job J1002\n\nBoiler supply and fit     1200.00\nVAT                        240.00\nTOTAL                     1440.00\n\nRegards, Apex Plumbing & Heating"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Apex Plumbing & Heating",
+    "supplier_vat_number": "GB 987 6543 21",
+    "invoice_number": "AP-7781",
+    "invoice_date": "2026-11-05",
+    "po_number": "PO 4500 0013",
+    "job_reference": "J1002",
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "1200.00",
+    "vat_total": "240.00",
+    "gross_total": "1440.00",
+    "lines": [
+      {
+        "description": "Boiler supply and fit",
+        "amount": "1200.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "posted",
+    "job": "J-1002"
+  }
+}

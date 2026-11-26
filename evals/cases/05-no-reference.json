@@ -1,0 +1,37 @@
+{
+  "id": "05-no-reference",
+  "why": "No PO or job reference. The site narrows it to one job, but a postcode is not proof, so a human confirms.",
+  "email": {
+    "message_id": "<05-no-reference@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Invoice BE-2043",
+    "body": "Invoice BE-2043, 06/11/2026\nWork at Riverside Retail Park Unit 4, Manchester M3 5FS: replaced RCD and tested circuits.\n\nNet 210.00\nVAT 42.00\nTotal 252.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": "BE-2043",
+    "invoice_date": "2026-11-06",
+    "po_number": null,
+    "job_reference": null,
+    "site_postcode": "M3 5FS",
+    "currency": "GBP",
+    "net_total": "210.00",
+    "vat_total": "42.00",
+    "gross_total": "252.00",
+    "lines": [
+      {
+        "description": "Replaced RCD and tested circuits",
+        "amount": "210.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "no_strong_reference",
+    "candidates": [
+      "J-1003"
+    ]
+  }
+}

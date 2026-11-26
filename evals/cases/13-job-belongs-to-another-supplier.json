@@ -1,0 +1,34 @@
+{
+  "id": "13-job-belongs-to-another-supplier",
+  "why": "Valid PO, but the job is assigned to a different subcontractor.",
+  "email": {
+    "message_id": "<13-job-belongs-to-another-supplier@eval.invoice-agent>",
+    "from_address": "billing@coldstreamhvac.com",
+    "subject": "Invoice CH-313",
+    "body": "Invoice CH-313, 11/11/2026, PO 4500-0012\nAir con inspection 150.00\nVAT 30.00\nTotal 180.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Coldstream HVAC Services",
+    "supplier_vat_number": "GB 555 0001 11",
+    "invoice_number": "CH-313",
+    "invoice_date": "2026-11-11",
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "150.00",
+    "vat_total": "30.00",
+    "gross_total": "180.00",
+    "lines": [
+      {
+        "description": "Air con inspection",
+        "amount": "150.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "job_supplier_mismatch"
+  }
+}

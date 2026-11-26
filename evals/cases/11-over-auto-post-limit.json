@@ -1,0 +1,37 @@
+{
+  "id": "11-over-auto-post-limit",
+  "why": "Clean and matched, but above the tenant's auto-post limit.",
+  "email": {
+    "message_id": "<11-over-auto-post-limit@eval.invoice-agent>",
+    "from_address": "billing@coldstreamhvac.com",
+    "subject": "Invoice CH-312 chiller works",
+    "body": "Invoice CH-312, 10/11/2026\nPO 4500-0018 - Riverside Retail Park\nChiller compressor replacement 3800.00\nVAT 760.00\nTotal 4560.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Coldstream HVAC Services",
+    "supplier_vat_number": "GB 555 0001 11",
+    "invoice_number": "CH-312",
+    "invoice_date": "2026-11-10",
+    "po_number": "4500-0018",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "3800.00",
+    "vat_total": "760.00",
+    "gross_total": "4560.00",
+    "lines": [
+      {
+        "description": "Chiller compressor replacement",
+        "amount": "3800.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "amount_over_limit",
+    "candidates": [
+      "J-1007"
+    ]
+  }
+}

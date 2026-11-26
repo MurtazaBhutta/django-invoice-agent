@@ -1,0 +1,29 @@
+{
+  "id": "10-same-number-new-amount",
+  "why": "Invoice number already posted, but the amount changed. Could be a revision or an error.",
+  "email": {
+    "message_id": "<10-same-number-new-amount@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Invoice BE-2041 (revised)",
+    "body": "Apologies, the previous invoice missed a fitting.\n\nInvoice no: BE-2041\nPO 4500-0012\nNet £510.00\nVAT £102.00\nTotal £612.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": "BE-2041",
+    "invoice_date": null,
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "510.00",
+    "vat_total": "102.00",
+    "gross_total": "612.00",
+    "lines": []
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "possible_duplicate"
+  }
+}

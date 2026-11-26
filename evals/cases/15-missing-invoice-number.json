@@ -1,0 +1,29 @@
+{
+  "id": "15-missing-invoice-number",
+  "why": "No invoice number anywhere in the email.",
+  "email": {
+    "message_id": "<15-missing-invoice-number@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Bill for works",
+    "body": "Hi, bill for the socket installation at Harbour View, PO 4500-0012.\n£150 + VAT = £180.\nCheers"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": null,
+    "invoice_date": null,
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "150.00",
+    "vat_total": "30.00",
+    "gross_total": "180.00",
+    "lines": []
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "missing_fields"
+  }
+}

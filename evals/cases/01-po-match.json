@@ -1,0 +1,38 @@
+{
+  "id": "01-po-match",
+  "why": "Clean invoice quoting a PO that matches exactly one job.",
+  "email": {
+    "message_id": "<01-po-match@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Invoice BE-2041 - Harbour View Offices",
+    "body": "Hi,\n\nPlease find our invoice below for the emergency lighting repair at Harbour View Offices, BS1 4DJ.\n\nInvoice no: BE-2041\nDate: 03/11/2026\nYour PO: 4500-0012\n\nLabour (2 engineers, 5 hrs)     £300.00\nMaterials (LED fittings x6)     £180.00\nNet                             £480.00\nVAT @ 20%                        £96.00\nTotal due                       £576.00\n\nPayment terms 30 days.\n\nThanks,\nBrightline Electrical Ltd\nVAT GB 123 4567 89"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": "BE-2041",
+    "invoice_date": "2026-11-03",
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": "BS1 4DJ",
+    "currency": "GBP",
+    "net_total": "480.00",
+    "vat_total": "96.00",
+    "gross_total": "576.00",
+    "lines": [
+      {
+        "description": "Labour (2 engineers, 5 hrs)",
+        "amount": "300.00"
+      },
+      {
+        "description": "Materials (LED fittings x6)",
+        "amount": "180.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "posted",
+    "job": "J-1001"
+  }
+}

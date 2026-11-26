@@ -1,0 +1,15 @@
+{
+  "id": "19-unreadable",
+  "why": "The model's output could not be used (recorded as a failure).",
+  "email": {
+    "message_id": "<19-unreadable@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Scan_0042",
+    "body": "[image-only attachment, no text layer]"
+  },
+  "extraction": null,
+  "expected": {
+    "status": "escalated",
+    "reason": "extraction_failed"
+  }
+}

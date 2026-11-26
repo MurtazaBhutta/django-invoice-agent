@@ -1,0 +1,38 @@
+{
+  "id": "08-lines-do-not-add-up",
+  "why": "The lines sum to less than the stated net total.",
+  "email": {
+    "message_id": "<08-lines-do-not-add-up@eval.invoice-agent>",
+    "from_address": "billing@coldstreamhvac.com",
+    "subject": "Invoice CH-311",
+    "body": "Invoice CH-311, 07/11/2026, PO 4500-0015\nFilter replacement 600.00\nCoil clean 300.00\nNet 950.00\nVAT 190.00\nTotal 1140.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Coldstream HVAC Services",
+    "supplier_vat_number": "GB 555 0001 11",
+    "invoice_number": "CH-311",
+    "invoice_date": "2026-11-07",
+    "po_number": "4500-0015",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "950.00",
+    "vat_total": "190.00",
+    "gross_total": "1140.00",
+    "lines": [
+      {
+        "description": "Filter replacement",
+        "amount": "600.00"
+      },
+      {
+        "description": "Coil clean",
+        "amount": "300.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "arithmetic_mismatch"
+  }
+}

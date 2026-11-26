@@ -1,0 +1,34 @@
+{
+  "id": "02-job-reference-match",
+  "why": "No PO, but the job reference is quoted and matches.",
+  "email": {
+    "message_id": "<02-job-reference-match@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "Inv BE-2042 for job J-1010",
+    "body": "Invoice BE-2042, 04/11/2026\nRe your job J-1010, Kingsgate House EC2A 4NE\n\nFault finding on distribution board: £250.00\nVAT: £50.00\nTotal: £300.00\n\nBrightline Electrical"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": "BE-2042",
+    "invoice_date": "2026-11-04",
+    "po_number": null,
+    "job_reference": "J-1010",
+    "site_postcode": "EC2A 4NE",
+    "currency": "GBP",
+    "net_total": "250.00",
+    "vat_total": "50.00",
+    "gross_total": "300.00",
+    "lines": [
+      {
+        "description": "Fault finding on distribution board",
+        "amount": "250.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "posted",
+    "job": "J-1010"
+  }
+}

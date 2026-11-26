@@ -1,0 +1,28 @@
+{
+  "id": "14-remittance-not-invoice",
+  "why": "A remittance advice is not an invoice. Nothing to post, nothing to review.",
+  "email": {
+    "message_id": "<14-remittance-not-invoice@eval.invoice-agent>",
+    "from_address": "invoices@apexplumbing.co.uk",
+    "subject": "Remittance advice",
+    "body": "Thank you for your payment of £1,440.00 against invoice AP-7712. This is a remittance advice only."
+  },
+  "extraction": {
+    "is_invoice": false,
+    "supplier_name": "Apex Plumbing & Heating",
+    "supplier_vat_number": "GB 987 6543 21",
+    "invoice_number": null,
+    "invoice_date": null,
+    "po_number": null,
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": null,
+    "vat_total": null,
+    "gross_total": null,
+    "lines": []
+  },
+  "expected": {
+    "status": "ignored"
+  }
+}

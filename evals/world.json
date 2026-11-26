@@ -1,0 +1,133 @@
+{
+  "tenant": {
+    "name": "Northfield Facilities Ltd",
+    "slug": "northfield",
+    "currency": "GBP",
+    "auto_post_limit": "2500.00"
+  },
+  "suppliers": [
+    {
+      "key": "brightline",
+      "name": "Brightline Electrical Ltd",
+      "email_domain": "brightline-electrical.co.uk",
+      "vat_number": "GB 123 4567 89"
+    },
+    {
+      "key": "apex",
+      "name": "Apex Plumbing & Heating",
+      "email_domain": "apexplumbing.co.uk",
+      "vat_number": "GB 987 6543 21"
+    },
+    {
+      "key": "coldstream",
+      "name": "Coldstream HVAC Services",
+      "email_domain": "coldstreamhvac.com",
+      "vat_number": "GB 555 0001 11"
+    }
+  ],
+  "sites": [
+    {
+      "key": "harbour",
+      "customer_name": "Harbour View Offices",
+      "address": "1 Quay Street, Bristol",
+      "postcode": "BS1 4DJ"
+    },
+    {
+      "key": "elmwood",
+      "customer_name": "Elmwood Primary School",
+      "address": "Otley Road, Leeds",
+      "postcode": "LS6 2AB"
+    },
+    {
+      "key": "riverside",
+      "customer_name": "Riverside Retail Park, Unit 4",
+      "address": "Water Street, Manchester",
+      "postcode": "M3 5FS"
+    },
+    {
+      "key": "kingsgate",
+      "customer_name": "Kingsgate House",
+      "address": "Worship Street, London",
+      "postcode": "EC2A 4NE"
+    }
+  ],
+  "jobs": [
+    {
+      "reference": "J-1001",
+      "po_number": "4500-0012",
+      "site": "harbour",
+      "supplier": "brightline",
+      "status": "open"
+    },
+    {
+      "reference": "J-1002",
+      "po_number": "4500-0013",
+      "site": "elmwood",
+      "supplier": "apex",
+      "status": "open"
+    },
+    {
+      "reference": "J-1003",
+      "po_number": "",
+      "site": "riverside",
+      "supplier": "brightline",
+      "status": "open"
+    },
+    {
+      "reference": "J-1004",
+      "po_number": "4500-0015",
+      "site": "kingsgate",
+      "supplier": "coldstream",
+      "status": "open"
+    },
+    {
+      "reference": "J-1005",
+      "po_number": "4500-0016",
+      "site": "harbour",
+      "supplier": "apex",
+      "status": "invoiced"
+    },
+    {
+      "reference": "J-1006",
+      "po_number": "4500-0017",
+      "site": "elmwood",
+      "supplier": "brightline",
+      "status": "cancelled"
+    },
+    {
+      "reference": "J-1007",
+      "po_number": "4500-0018",
+      "site": "riverside",
+      "supplier": "coldstream",
+      "status": "open"
+    },
+    {
+      "reference": "J-1009",
+      "po_number": "4500-0020",
+      "site": "kingsgate",
+      "supplier": "apex",
+      "status": "open"
+    },
+    {
+      "reference": "J-1010",
+      "po_number": "4500-0021",
+      "site": "kingsgate",
+      "supplier": "brightline",
+      "status": "open"
+    },
+    {
+      "reference": "J-1011",
+      "po_number": "4500-0030",
+      "site": "harbour",
+      "supplier": "coldstream",
+      "status": "open"
+    },
+    {
+      "reference": "J-1012",
+      "po_number": "4500-0030",
+      "site": "elmwood",
+      "supplier": "coldstream",
+      "status": "open"
+    }
+  ]
+}

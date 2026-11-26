@@ -1,0 +1,34 @@
+{
+  "id": "16-po-not-found",
+  "why": "The quoted PO does not exist on the account.",
+  "email": {
+    "message_id": "<16-po-not-found@eval.invoice-agent>",
+    "from_address": "invoices@apexplumbing.co.uk",
+    "subject": "Invoice AP-7799",
+    "body": "Invoice AP-7799, 12/11/2026, PO 4500-9999\nDrain survey 300.00\nVAT 60.00\nTotal 360.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Apex Plumbing & Heating",
+    "supplier_vat_number": "GB 987 6543 21",
+    "invoice_number": "AP-7799",
+    "invoice_date": "2026-11-12",
+    "po_number": "4500-9999",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "300.00",
+    "vat_total": "60.00",
+    "gross_total": "360.00",
+    "lines": [
+      {
+        "description": "Drain survey",
+        "amount": "300.00"
+      }
+    ]
+  },
+  "expected": {
+    "status": "escalated",
+    "reason": "no_matching_job"
+  }
+}

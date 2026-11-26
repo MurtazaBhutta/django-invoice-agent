@@ -1,0 +1,28 @@
+{
+  "id": "09-resent-duplicate",
+  "why": "Case 01 sent again as a new email. Same number, same amount: skipped, nothing posted twice.",
+  "email": {
+    "message_id": "<09-resent-duplicate@eval.invoice-agent>",
+    "from_address": "accounts@brightline-electrical.co.uk",
+    "subject": "FW: Invoice BE-2041 - Harbour View Offices",
+    "body": "Resending in case this was missed.\n\nInvoice no: BE-2041\nDate: 03/11/2026\nYour PO: 4500-0012\nNet £480.00, VAT £96.00, Total due £576.00"
+  },
+  "extraction": {
+    "is_invoice": true,
+    "supplier_name": "Brightline Electrical Ltd",
+    "supplier_vat_number": "GB 123 4567 89",
+    "invoice_number": "BE-2041",
+    "invoice_date": "2026-11-03",
+    "po_number": "4500-0012",
+    "job_reference": null,
+    "site_postcode": null,
+    "currency": "GBP",
+    "net_total": "480.00",
+    "vat_total": "96.00",
+    "gross_total": "576.00",
+    "lines": []
+  },
+  "expected": {
+    "status": "duplicate"
+  }
+}
